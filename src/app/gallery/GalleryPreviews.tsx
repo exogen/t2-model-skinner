@@ -17,9 +17,10 @@ type DownloadProps = {
 const SkinPreview = memo(function SkinPreview({
   name,
   model,
+  isAwardWinner,
   isDownloadBusy,
   onDownload,
-}: GallerySkin & DownloadProps) {
+}: GallerySkin & DownloadProps & { isAwardWinner: boolean }) {
   const encodedName = encodeURIComponent(name);
   return (
     <div className={styles.Skin}>
@@ -31,6 +32,16 @@ const SkinPreview = memo(function SkinPreview({
         height={800}
         alt={name}
       />
+      {isAwardWinner ? (
+        <span
+          className={styles.AwardBadge}
+          role="img"
+          aria-label="Award winner"
+          title="Award winner"
+        >
+          🏆
+        </span>
+      ) : null}
       <div className={styles.Detail}>
         <Link
           className={styles.LoadInEditor}
@@ -60,9 +71,14 @@ const SkinPreview = memo(function SkinPreview({
 export default memo(function GalleryPreviews({
   skins,
   query,
+  awardWinners,
   isDownloadBusy,
   onDownload,
-}: { skins: GallerySkin[]; query: string } & DownloadProps) {
+}: {
+  skins: GallerySkin[];
+  query: string;
+  awardWinners?: Record<string, string[]>;
+} & DownloadProps) {
   const filteredSkins = useMemo(
     () =>
       query.trim() ? matchSorter(skins, query, { keys: ["name"] }) : skins,
@@ -76,6 +92,7 @@ export default memo(function GalleryPreviews({
           key={`${name}:${model}`}
           name={name}
           model={model}
+          isAwardWinner={awardWinners?.[model]?.includes(name) ?? false}
           isDownloadBusy={isDownloadBusy}
           onDownload={onDownload}
         />

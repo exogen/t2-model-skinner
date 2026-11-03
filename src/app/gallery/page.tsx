@@ -321,6 +321,7 @@ function Gallery() {
           <GalleryPreviews
             skins={selectedSkinList}
             query={deferredSearchQuery}
+            awardWinners={manifest.awardWinners}
             isDownloadBusy={isDownloadBusy}
             onDownload={openDownload}
           />

@@ -1,8 +1,7 @@
 import type Viewer from "./Viewer";
 import { getLocalProject } from "./localProjects";
 
-/** The skin's name as the Skin dropdown shows it, without the ✨ it adds to
- * new skins. */
+/** The skin's name as the Skin dropdown shows it, without its status emojis. */
 export function skinLabel(
   modelType: string | undefined,
   skinType: string | null,

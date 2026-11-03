@@ -260,6 +260,15 @@
   height: auto;
 }
 
+.AwardBadge {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  cursor: default;
+  font-size: 22px;
+  line-height: 1;
+}
+
 .Detail {
   position: absolute;
   bottom: 8px;

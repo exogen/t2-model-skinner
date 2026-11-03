@@ -307,6 +307,29 @@ test("the default gallery shows every model without rewriting its URL", async ()
 });
 
 test.each(["all", "new", "Pack"])(
+  "the %s gallery badges only the winning model and skin combination",
+  async (collection) => {
+    fixture.query = { collection };
+    fixture.manifest.customSkins.lmale.push("Other");
+    fixture.manifest.packs.Pack.skins.lmale.push("Other");
+    fixture.manifest.newSkins = { ...fixture.manifest.customSkins };
+    fixture.manifest.awardWinners = {
+      lmale: ["Example"],
+      hmale: ["Absent"],
+      disc: ["Example"],
+    };
+    await gallery();
+    const badges = host.querySelectorAll('[aria-label="Award winner"]');
+    expect(badges).toHaveLength(1);
+    expect(badges[0].textContent).toBe("🏆");
+    expect(
+      badges[0].parentElement.querySelector("img").getAttribute("src"),
+    ).toBe("/gallery-previews/Example.lmale.webp");
+    expect(previews()).toHaveLength(4);
+  },
+);
+
+test.each(["all", "new", "Pack"])(
   "switching to all models clears the model parameter and preserves %s on reload",
   async (collection) => {
     fixture.query = { collection, filter: "lmale", source: "shared link" };

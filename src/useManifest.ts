@@ -5,6 +5,7 @@ import { SKIN_MANIFEST_URL } from "./deployPaths";
 export type Manifest = {
   customSkins: Record<string, string[]>;
   newSkins: Record<string, string[]>;
+  awardWinners?: Record<string, string[]>;
   packs: Record<
     string,
     {
@@ -19,6 +20,7 @@ export type Manifest = {
 export const defaultManifest: Manifest = {
   customSkins: {},
   newSkins: {},
+  awardWinners: {},
   packs: {},
   sizeMultiplier: {},
 };

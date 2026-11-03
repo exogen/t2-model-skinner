@@ -23,6 +23,7 @@ vi.mock("./useManifest", () => {
   const manifest = {
     customSkins: { disc: ["New Weapon Skin", "Folder/Skin"] },
     newSkins: { disc: ["New Weapon Skin"] },
+    awardWinners: { disc: ["New Weapon Skin", "Folder/Skin"] },
   };
   return { default: () => [manifest, true] };
 });
@@ -212,8 +213,10 @@ test("an imported skin remains selected when the editor session remounts", async
 
 test("a newly listed weapon skin selects its New Skins entry", async () => {
   const { select } = await selector("custom", "New Weapon Skin");
+  expect(select.textContent).toBe("New Weapon Skin ✨ 🏆");
   const popup = await openSelect(select);
   const selected = popup.querySelector('[aria-selected="true"]');
+  expect(selected.textContent).toBe("New Weapon Skin ✨ 🏆");
   expect(selected.closest('[role="group"]').textContent).toContain(
     "New Skins ✨",
   );
@@ -246,7 +249,10 @@ test("selecting a skin preserves slashes in its name", async () => {
     "custom",
     "New Weapon Skin",
   );
-  await chooseOption(select, "custom/Folder/Skin");
+  const popup = await openSelect(select);
+  const option = popup.querySelector('[data-value="custom/Folder/Skin"]');
+  expect(option.textContent).toBe("Folder/Skin 🏆");
+  await act(async () => option.click());
   expect(setSelectedSkin).toHaveBeenCalledWith("Folder/Skin");
 });
 

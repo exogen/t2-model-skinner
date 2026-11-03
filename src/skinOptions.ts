@@ -9,7 +9,7 @@ export function skinOptionGroups(
   model: string,
   {
     importedSkins,
-    manifest: { customSkins, newSkins },
+    manifest: { customSkins, newSkins, awardWinners },
     isManifestLoaded,
     alwaysShowCustom = false,
   }: {
@@ -24,6 +24,9 @@ export function skinOptionGroups(
     (skin) => skin.isComplete,
   );
   const newNames = newSkins[model] ?? [];
+  const awardNames = awardWinners?.[model] ?? [];
+  const skinLabel = (name: string) =>
+    `${name}${newNames.includes(name) ? " ✨" : ""}${awardNames.includes(name) ? " 🏆" : ""}`;
   if (imported.length) {
     groups.push({
       label: "Imported Skins",
@@ -38,7 +41,7 @@ export function skinOptionGroups(
       label: "New Skins ✨",
       options: newNames.map((name) => ({
         value: `custom/${name}`,
-        label: `${name} ✨`,
+        label: skinLabel(name),
       })),
     });
   }
@@ -49,7 +52,10 @@ export function skinOptionGroups(
         ? [{ value: "__loading__", label: "Loading…", disabled: true }]
         : (customSkins[model] ?? [])
             .filter((name) => !newNames.includes(name))
-            .map((name) => ({ value: `custom/${name}`, label: name })),
+            .map((name) => ({
+              value: `custom/${name}`,
+              label: skinLabel(name),
+            })),
     });
   }
   return groups;
