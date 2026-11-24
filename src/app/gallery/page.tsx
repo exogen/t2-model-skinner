@@ -22,40 +22,15 @@ import styles from "./gallery.module.css";
 import DownloadDialog from "./DownloadDialog";
 import AllSkinsDownloadDialog from "./AllSkinsDownloadDialog";
 import GalleryPreviews, { type GallerySkin } from "./GalleryPreviews";
-import type { DownloadTarget, HdPreference } from "./galleryDownloads";
+import {
+  modelRank,
+  type DownloadTarget,
+  type HdPreference,
+} from "./galleryDownloads";
 
 type GalleryDownloadTarget = DownloadTarget | { kind: "all" };
 
-const modelOrder: Record<string, number> = {
-  lmale: 0,
-  mmale: 1,
-  lfemale: 2,
-  mfemale: 3,
-  hmale: 4,
-  lbioderm: 5,
-  mbioderm: 6,
-  hbioderm: 7,
-  energy: 8,
-  disc: 9,
-  chaingun: 10,
-  grenade_launcher: 11,
-  sniper: 12,
-  elf: 13,
-  shocklance: 14,
-  plasmathrower: 15,
-  missile: 16,
-  mortar: 17,
-  repair: 18,
-  targeting: 19,
-  vehicle_grav_scout: 20,
-  vehicle_grav_tank: 21,
-  turret_assaulttank_mortar: 22,
-  vehicle_land_mpbbase: 23,
-  vehicle_air_scout: 24,
-  vehicle_air_bomber: 25,
-  vehicle_air_hapc: 26,
-};
-
+// A skin's cards follow the model dropdown's order.
 function skinDataToList(skinData: Record<string, string[]>): GallerySkin[] {
   const allSkins: GallerySkin[] = [];
 
@@ -65,7 +40,7 @@ function skinDataToList(skinData: Record<string, string[]>): GallerySkin[] {
 
   return orderBy(
     allSkins,
-    [(skin) => skin.name.toLowerCase(), (skin) => modelOrder[skin.model]],
+    [(skin) => skin.name.toLowerCase(), (skin) => modelRank(skin.model)],
     ["asc", "asc"],
   );
 }
@@ -274,12 +249,7 @@ function Gallery() {
                 onChange={(value) => changeFilters(selectedCollection, value)}
                 options={[
                   { value: "all", label: "All models" },
-                  ...modelOptions.map((group) => ({
-                    ...group,
-                    options: group.options.filter(
-                      (option) => option.value !== "mine",
-                    ),
-                  })),
+                  ...modelOptions,
                 ]}
               />
             </div>

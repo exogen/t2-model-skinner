@@ -593,6 +593,40 @@ test("a standalone weapon does not offer a set choice", async () => {
   expect(summary()["Models:"]).toBe("1 (disc)");
 });
 
+test("mine skins can be filtered by model and sort with the weapons", async () => {
+  fixture.manifest.customSkins = {
+    vehicle_grav_scout: ["Example"],
+    mine: ["Example"],
+    targeting: ["Example"],
+  };
+  await gallery();
+  expect(previews()).toEqual([
+    "/gallery-previews/Example.targeting.webp",
+    "/gallery-previews/Example.mine.webp",
+    "/gallery-previews/Example.vehicle_grav_scout.webp",
+  ]);
+  await selectFilter("ModelSelect", "mine");
+  expect(host.querySelector("#ModelSelect").value).toBe("mine");
+  expect(previews()).toEqual(["/gallery-previews/Example.mine.webp"]);
+});
+
+test("a skin's cards follow the model dropdown's order", async () => {
+  fixture.manifest.customSkins = {
+    vehicle_air_scout: ["Example"],
+    energy: ["Example"],
+    disc: ["Example"],
+    lfemale: ["Example"],
+    hmale: ["Example"],
+    lmale: ["Example"],
+  };
+  await gallery();
+  expect(previews()).toEqual(
+    ["lmale", "hmale", "lfemale", "disc", "energy", "vehicle_air_scout"].map(
+      (model) => `/gallery-previews/Example.${model}.webp`,
+    ),
+  );
+});
+
 test("sets preserve material filename overrides, spaces, and standard-resolution game filenames", async () => {
   fixture.query.filter = "plasmathrower";
   fixture.manifest.customSkins = {

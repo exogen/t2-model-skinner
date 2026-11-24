@@ -1,4 +1,5 @@
 import modelConfig, { modelToModelType, modelTypes } from "../../models";
+import { modelOptions } from "../../modelOptions";
 import type { Manifest } from "../../useManifest";
 
 export type DownloadTarget =
@@ -6,28 +7,20 @@ export type DownloadTarget =
   | { kind: "pack"; name: string; pack: Manifest["packs"][string] };
 export type HdPreference = "prompt" | "yes" | "no";
 
-export const weaponLabels: Record<string, string> = {
-  disc: "Disc Launcher",
-  chaingun: "Chaingun",
-  grenade_launcher: "Grenade Launcher",
-  sniper: "Laser Rifle",
-  plasmathrower: "Plasma Cannon",
-  energy: "Blaster",
-  shocklance: "Shocklance",
-  elf: "ELF Projector",
-  missile: "Missile Launcher",
-  mortar: "Mortar",
-  repair: "Repair Pack",
-  targeting: "Targeting Laser",
-  mine: "Mine",
-};
+/** Each weapon's name, as the model dropdown shows it. */
+export const weaponLabels: Record<string, string> = Object.fromEntries(
+  modelOptions
+    .find(({ type }) => type === "weapon")!
+    .options.map(({ value, label }) => [value, label]),
+);
 const modelOrder = Object.values(modelTypes).flat();
+/** A model's place in the model dropdown. Unknown models come last. */
+export function modelRank(model: string) {
+  const index = modelOrder.indexOf(model);
+  return index < 0 ? Infinity : index;
+}
 export const sortModels = (models: string[]) =>
-  Array.from(new Set(models)).sort(
-    (a, b) =>
-      (modelOrder.indexOf(a) < 0 ? Infinity : modelOrder.indexOf(a)) -
-      (modelOrder.indexOf(b) < 0 ? Infinity : modelOrder.indexOf(b)),
-  );
+  Array.from(new Set(models)).sort((a, b) => modelRank(a) - modelRank(b));
 
 export function weaponSetModels(target: DownloadTarget, manifest: Manifest) {
   if (target.kind !== "skin" || modelToModelType(target.model) !== "weapon")

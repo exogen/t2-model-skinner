@@ -171,6 +171,38 @@ test.each(["lmale", "lfemale", "disc", "vehicle_air_bomber"])(
 );
 
 test.each([
+  "vehicle_air_scout",
+  "vehicle_air_bomber",
+  "vehicle_air_hapc",
+  "vehicle_grav_scout",
+  "vehicle_grav_tank",
+])("a custom %s skin doesn't request its unassigned placeholder", (model) => {
+  const urls = getSkinImageUrls({
+    basePath: "",
+    actualModel: model,
+    selectedSkin: "Example",
+    selectedSkinType: "custom",
+  });
+  expect(urls).not.toHaveProperty("Unassigned");
+});
+
+test("a custom shrike skin still requests the texture its hidden copy shares, and its flare", () => {
+  const urls = getSkinImageUrls({
+    basePath: "",
+    actualModel: "vehicle_air_scout",
+    selectedSkin: "Example",
+    selectedSkinType: "custom",
+  });
+  expect(Object.keys(urls).sort()).toEqual([
+    "shrikeflare2",
+    "vehicle_air_scout",
+  ]);
+  expect(urls.vehicle_air_scout).toEqual([
+    expect.stringMatching(/\/Example\/vehicle_air_scout\.png$/),
+  ]);
+});
+
+test.each([
   ["hbioderm", "Horde"],
   ["lbioderm", "Horde"],
   ["lfemale", "Blood Eagle"],

@@ -120,6 +120,11 @@ export function getSkinImageUrls({
                 }
                 break;
               case "custom":
+                // Hidden placeholders without a default texture, like
+                // "Unassigned", aren't part of a skin. One sharing a visible
+                // material's file still gets it from that material.
+                if (materialDef.hidden && materialDef.hasDefault === false)
+                  break;
                 skinImageUrls[materialDef.file ?? materialDef.name] =
                   getFrameNames(
                     materialDef.file ?? materialDef.name,
